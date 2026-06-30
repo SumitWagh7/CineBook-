@@ -1,0 +1,66 @@
+.screen-container {
+  width: 80%;
+  margin: 0 auto;
+  perspective: 400px;
+}
+
+.screen-curve {
+  height: 8px;
+  width: 100%;
+  background: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 10px 25px var(--color-accent);
+  transform: rotateX(20deg);
+  margin-bottom: 12px;
+}
+
+.seat-box {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  user-select: none;
+}
+
+.legend-box {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.seat-available {
+  border: 1px solid #4a5568;
+  background-color: rgba(74, 85, 104, 0.15);
+  color: var(--text-main);
+}
+.seat-available:hover {
+  background-color: rgba(255, 44, 85, 0.2);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-primary-glow);
+  transform: scale(1.1);
+}
+
+.seat-reserved {
+  background-color: rgba(245, 158, 11, 0.25);
+  border: 1px solid #f59e0b;
+  color: #f59e0b;
+  cursor: not-allowed;
+}
+
+.seat-booked {
+  background-color: rgba(239, 68, 68, 0.25);
+  border: 1px solid #ef4444;
+  color: #ef4444;
+  cursor: not-allowed;
+}
+
+.seat-selected {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  color: white;
+  border: none;
+  box-shadow: 0 0 10px var(--color-primary-glow);
+  transform: scale(1.05);
+}

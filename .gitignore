@@ -1,0 +1,48 @@
+# --- Dependencies and Package Directories ---
+node_modules/
+dist/
+.angular/
+
+# --- Build Outputs ---
+target/
+build/
+out/
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# --- IDEs and Text Editors Configurations ---
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+.settings/
+.project
+.classpath
+bin/
+tmp/
+
+# --- Local Configurations and Secrets ---
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- System and OS files ---
+.DS_Store
+Thumbs.db
+*.log
+
+# --- LLM and Agent workspace caches ---
+.system_generated/
+.gemini/
+brain/
+scratch/
+walkthrough.md
+task.md
+implementation_plan.md

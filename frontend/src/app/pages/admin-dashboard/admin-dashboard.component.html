@@ -1,0 +1,480 @@
+<div class="row">
+
+  <div class="col-md-3 mb-4">
+    <div class="card glass-panel p-3">
+      <h5 class="fw-bold mb-4 text-danger px-2"><i class="bi bi-gear-fill me-2"></i>Control Panel</h5>
+      <ul class="nav flex-column gap-2">
+        <li class="nav-item">
+          <button class="btn btn-outline-neon text-start w-100 py-3" [class.active]="activeTab === 'analytics'" (click)="switchTab('analytics')">
+            <i class="bi bi-graph-up-arrow me-2 text-info"></i>Analytics & AI
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-outline-neon text-start w-100 py-3" [class.active]="activeTab === 'movies'" (click)="switchTab('movies')">
+            <i class="bi bi-film me-2 text-info"></i>Manage Movies
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-outline-neon text-start w-100 py-3" [class.active]="activeTab === 'shows'" (click)="switchTab('shows')">
+            <i class="bi bi-calendar-event me-2 text-info"></i>Theater & Shows
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-outline-neon text-start w-100 py-3" [class.active]="activeTab === 'users'" (click)="switchTab('users')">
+            <i class="bi bi-people me-2 text-info"></i>User Accounts
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-outline-neon text-start w-100 py-3" [class.active]="activeTab === 'fraud'" (click)="switchTab('fraud')">
+            <i class="bi bi-shield-slash me-2 text-info"></i>Fraud Warnings
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-outline-neon text-start w-100 py-3" [class.active]="activeTab === 'verify'" (click)="switchTab('verify')">
+            <i class="bi bi-qr-code-scan me-2 text-info"></i>Verify Tickets
+          </button>
+        </li>
+      </ul>
+
+      <div class="border-top border-secondary mt-4 pt-3 text-center">
+        <button class="btn btn-neon w-100" (click)="exportReport()">
+          <i class="bi bi-download me-2"></i>Export Bookings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-9">
+    <div class="card glass-panel p-4 text-light">
+      <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <div *ngIf="activeTab === 'analytics'">
+        <h3 class="fw-bold mb-4 text-white"><i class="bi bi-graph-up-arrow text-danger me-2"></i>Analytics & Demand Prediction</h3>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="card glass-panel p-3 text-center bg-dark bg-opacity-30">
+              <span class="text-muted text-xs d-block mb-1">TOTAL REVENUE</span>
+              <h2 class="fw-bold text-success mb-0">${{ totalRevenue | number:'1.2-2' }}</h2>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card glass-panel p-3 text-center bg-dark bg-opacity-30">
+              <span class="text-muted text-xs d-block mb-1">CONFIRMED BOOKINGS</span>
+              <h2 class="fw-bold text-info mb-0">{{ totalBookings }}</h2>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card glass-panel p-3 text-center bg-dark bg-opacity-30">
+              <span class="text-muted text-xs d-block mb-1">REFUNDED CANCELLATIONS</span>
+              <h2 class="fw-bold text-danger mb-0">{{ totalCancellations }}</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="card glass-panel p-3">
+              <span class="text-muted fw-bold d-block mb-3"><i class="bi bi-currency-dollar text-danger me-1"></i>DAILY REVENUE TREND</span>
+              <div class="chart-container" style="position: relative; height:200px;">
+                <canvas id="revenueChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card glass-panel p-3">
+              <span class="text-muted fw-bold d-block mb-3"><i class="bi bi-film text-info me-1"></i>POPULAR MOVIES BOOKINGS</span>
+              <div class="chart-container" style="position: relative; height:200px;">
+                <canvas id="moviesChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="card glass-panel p-3">
+              <span class="text-muted fw-bold d-block mb-3"><i class="bi bi-shield-exclamation text-warning me-1"></i>AI SECURITY RISK RATIO</span>
+              <div class="chart-container" style="position: relative; height:150px; display: flex; justify-content: center;">
+                <canvas id="fraudChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 text-white">AI Show Demand Forecasts</h5>
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle border border-secondary rounded">
+            <thead>
+              <tr>
+                <th>Movie Title</th>
+                <th>Show Time</th>
+                <th>Price</th>
+                <th>Projected Occupancy</th>
+                <th>Projected Revenue</th>
+                <th>Demand Level</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let pred of predictions">
+                <td class="text-white fw-bold">{{ pred.movie }}</td>
+                <td>{{ pred.time | date:'MMM dd, hh:mm a' }}</td>
+                <td>${{ pred.price }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress w-100" style="height: 6px; background-color: #252836;">
+                      <div class="progress-bar" role="progressbar"
+                           [style.width]="(pred.expectedOccupancy * 100) + '%'"
+                           [ngClass]="pred.demandLevel === 'HIGH' ? 'bg-danger' : (pred.demandLevel === 'MEDIUM' ? 'bg-warning' : 'bg-info')">
+                      </div>
+                    </div>
+                    <small>{{ (pred.expectedOccupancy * 100) | number:'1.0-0' }}%</small>
+                  </div>
+                </td>
+                <td class="text-success fw-bold">${{ pred.projectedRevenue | number:'1.2-2' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="pred.demandLevel === 'HIGH' ? 'bg-danger' : (pred.demandLevel === 'MEDIUM' ? 'bg-warning text-dark' : 'bg-info text-dark')">
+                    {{ pred.demandLevel }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'movies'">
+        <h3 class="fw-bold mb-4 text-white"><i class="bi bi-film text-danger me-2"></i>Movie Catalog Management</h3>
+
+        <div class="card glass-panel p-4 mb-4">
+          <h5 class="fw-bold mb-3 text-white">{{ selectedMovie ? 'Edit Movie Details' : 'Add New Movie' }}</h5>
+          <form (ngSubmit)="saveMovie()">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Movie Title</label>
+                <input type="text" class="form-control form-glass" name="title" [(ngModel)]="movieTitle" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Genre (Comma Separated)</label>
+                <input type="text" class="form-control form-glass" name="genre" [(ngModel)]="movieGenre" placeholder="Action, Sci-Fi" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Language</label>
+                <input type="text" class="form-control form-glass" name="language" [(ngModel)]="movieLanguage" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Duration (in Minutes)</label>
+                <input type="number" class="form-control form-glass" name="duration" [(ngModel)]="movieDuration" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Initial Rating</label>
+                <input type="number" class="form-control form-glass" name="rating" [(ngModel)]="movieRating" min="0" max="10" step="0.1">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Release Date</label>
+                <input type="date" class="form-control form-glass" name="releaseDate" [(ngModel)]="movieReleaseDate" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Poster File</label>
+                <input type="file" class="form-control form-glass" (change)="onFileSelected($event)">
+                <div class="mt-2" *ngIf="previewUrl">
+                  <small class="text-muted d-block mb-1">Poster Preview:</small>
+                  <img [src]="previewUrl" (error)="previewUrl = 'assets/default-movie.jpg'" class="rounded border border-secondary" style="height: 100px; width: 70px; object-fit: cover;">
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Plot Synopsis</label>
+                <textarea class="form-control form-glass" name="description" [(ngModel)]="movieDescription" rows="3" required></textarea>
+              </div>
+            </div>
+            <div class="mt-3 d-flex gap-2">
+              <button type="submit" class="btn btn-neon">{{ selectedMovie ? 'Update Movie' : 'Save Movie' }}</button>
+              <button type="button" class="btn btn-outline-secondary" *ngIf="selectedMovie" (click)="resetMovieForm()">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <h5 class="fw-bold mb-3 text-white">Active Catalog</h5>
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Poster</th>
+                <th>Title</th>
+                <th>Genre</th>
+                <th>Language</th>
+                <th>Rating</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let movie of movies">
+                <td>
+                  <img [src]="movie.posterUrl || 'assets/default-movie.jpg'" (error)="movie.posterUrl = 'assets/default-movie.jpg'" class="rounded" style="width: 50px; height: 60px; object-fit: cover;">
+                </td>
+                <td class="text-white fw-bold">{{ movie.title }}</td>
+                <td>{{ movie.genre }}</td>
+                <td>{{ movie.language }}</td>
+                <td>{{ movie.rating }}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline-info me-2" (click)="selectMovieForEdit(movie)">Edit</button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteMovie(movie.id)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'shows'">
+        <h3 class="fw-bold mb-4 text-white"><i class="bi bi-building text-danger me-2"></i>Theaters & Shows Setup</h3>
+
+        <div class="row g-4">
+
+          <div class="col-md-6">
+            <div class="card glass-panel p-4 mb-4">
+              <h5 class="fw-bold mb-3 text-white">Add Movie Theater</h5>
+              <form (ngSubmit)="createTheater()">
+                <div class="mb-3">
+                  <label class="form-label">Theater Name</label>
+                  <input type="text" class="form-control form-glass" name="tName" [(ngModel)]="newTheaterName" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Location Address</label>
+                  <input type="text" class="form-control form-glass" name="tLoc" [(ngModel)]="newTheaterLocation" placeholder="City Mall Road" required>
+                </div>
+                <button type="submit" class="btn btn-neon btn-sm">Add Theater</button>
+              </form>
+            </div>
+
+            <div class="card glass-panel p-4">
+              <h5 class="fw-bold mb-3 text-white">Add Screen (linked to Theater)</h5>
+              <div class="mb-3">
+                <label class="form-label">Select Theater</label>
+                <select class="form-select form-glass text-light" [(ngModel)]="selectedTheaterId" (change)="onTheaterSelect()">
+                  <option [value]="null">Select Theater</option>
+                  <option *ngFor="let t of theaters" [value]="t.id">{{ t.name }}</option>
+                </select>
+              </div>
+              <form (ngSubmit)="createScreen()" *ngIf="selectedTheaterId">
+                <div class="mb-3">
+                  <label class="form-label">Screen Name</label>
+                  <input type="text" class="form-control form-glass" name="sName" [(ngModel)]="newScreenName" placeholder="Screen 1 (Dolby)" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Total Seats Capacity</label>
+                  <input type="number" class="form-control form-glass" name="sSeats" [(ngModel)]="newScreenSeats" min="10" max="200" required>
+                </div>
+                <button type="submit" class="btn btn-neon btn-sm">Add Screen</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card glass-panel p-4">
+              <h5 class="fw-bold mb-3 text-white">Schedule Movie Show</h5>
+              <form (ngSubmit)="createShow()">
+                <div class="mb-3">
+                  <label class="form-label">Select Movie</label>
+                  <select class="form-select form-glass text-light" [(ngModel)]="selectedMovieId" name="showMovie" required>
+                    <option [value]="null">Select Movie</option>
+                    <option *ngFor="let m of movies" [value]="m.id">{{ m.title }}</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Select Theater</label>
+                  <select class="form-select form-glass text-light" [(ngModel)]="selectedTheaterId" name="showTheater" (change)="onTheaterSelect()" required>
+                    <option [value]="null">Select Theater</option>
+                    <option *ngFor="let t of theaters" [value]="t.id">{{ t.name }}</option>
+                  </select>
+                </div>
+                <div class="mb-3" *ngIf="screens.length > 0">
+                  <label class="form-label">Select Screen</label>
+                  <select class="form-select form-glass text-light" [(ngModel)]="selectedScreenId" name="showScreen" required>
+                    <option [value]="null">Select Screen</option>
+                    <option *ngFor="let s of screens" [value]="s.id">{{ s.name }} (Capacity: {{ s.totalSeats }})</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Show Date & Time</label>
+                  <input type="datetime-local" class="form-control form-glass" name="showTime" [(ngModel)]="newShowTime" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Price per Ticket ($)</label>
+                  <input type="number" class="form-control form-glass" name="showPrice" [(ngModel)]="newShowPrice" step="0.5" required>
+                </div>
+                <button type="submit" class="btn btn-neon w-100">Schedule Show & Generate Layout</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <h5 class="fw-bold mt-5 mb-3 text-white">Currently Scheduled Shows</h5>
+        <div class="alert alert-info bg-secondary text-light border-0" *ngIf="scheduledShows.length === 0">
+          No show times scheduled yet. Use the forms above to set up theaters, screens, and shows.
+        </div>
+        <div class="table-responsive" *ngIf="scheduledShows.length > 0">
+          <table class="table table-dark table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Movie</th>
+                <th>Theater</th>
+                <th>Screen</th>
+                <th>Show Time</th>
+                <th>Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let s of scheduledShows">
+                <td class="text-white fw-bold">{{ s.movie.title }}</td>
+                <td>{{ s.screen.theater.name }}</td>
+                <td>{{ s.screen.name }}</td>
+                <td>{{ s.showTime | date:'EEE, MMM dd - hh:mm a' }}</td>
+                <td class="text-success fw-bold">${{ s.price | number:'1.2-2' }}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteShow(s.id)">Cancel & Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'users'">
+        <h3 class="fw-bold mb-4 text-white"><i class="bi bi-people text-danger me-2"></i>User Profile Administration</h3>
+
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Account Role</th>
+                <th>Current Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of users">
+                <td>USR-{{ u.id }}</td>
+                <td class="text-white">{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.role }}</td>
+                <td>
+                  <span class="badge" [ngClass]="{
+                    'bg-success': u.status === 'ACTIVE',
+                    'bg-warning text-dark': u.status === 'PENDING_VERIFICATION',
+                    'bg-danger': u.status === 'BANNED',
+                    'bg-secondary': u.status === 'DELETED'
+                  }">
+                    {{ u.status }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-sm" [ngClass]="u.status === 'BANNED' ? 'btn-outline-success' : 'btn-outline-danger'" [disabled]="u.role === 'ADMIN' || u.status === 'DELETED'" (click)="toggleBan(u)">
+                    {{ u.role === 'ADMIN' ? 'Protected' : (u.status === 'BANNED' ? 'Activate / Unban' : 'Suspend / Ban') }}
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger ms-2" [disabled]="u.email === currentUserEmail || u.status === 'DELETED'" (click)="deleteUser(u)">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'fraud'">
+        <h3 class="fw-bold mb-4 text-white"><i class="bi bi-shield-slash text-danger me-2"></i>AI Security: Fraud Warnings</h3>
+
+        <div class="alert alert-info bg-secondary text-light border-0" *ngIf="fraudLogs.length === 0">
+          <i class="bi bi-shield-check me-2"></i> No security anomalies or bot activities detected.
+        </div>
+
+        <div class="table-responsive" *ngIf="fraudLogs.length > 0">
+          <table class="table table-dark table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>User Account</th>
+                <th>Flag Details</th>
+                <th>Access IP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let log of fraudLogs">
+                <td>{{ log.timestamp | date:'short' }}</td>
+                <td class="text-white">{{ log.user.name }} ({{ log.user.email }})</td>
+                <td class="text-warning"><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ log.reason }}</td>
+                <td><code>{{ log.ipAddress }}</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'verify'">
+        <h3 class="fw-bold mb-4 text-white"><i class="bi bi-qr-code-scan text-danger me-2"></i>Verify Tickets via Signed QR Codes</h3>
+
+        <div class="card glass-panel p-4 mb-4">
+          <h5 class="fw-bold mb-3 text-white">Scan Verification Input</h5>
+          <p class="text-muted text-sm">Enter the decoded JSON string containing the cryptographic signature from a ticket's QR code to authenticate.</p>
+          <div class="mb-3">
+            <textarea class="form-control form-glass text-light" rows="3" [(ngModel)]="qrPayloadInput" placeholder='{"bookingId":1,"ticketId":"MOV-1","timestamp":1785900,"signature":"ae4e55..."}'></textarea>
+          </div>
+          <button class="btn btn-neon" (click)="verifyTicket()">Inspect Signature & Verify Authenticity</button>
+        </div>
+
+        <!-- Verification Result Presentation -->
+        <div class="card glass-panel p-4" *ngIf="verificationResult">
+          <h5 class="fw-bold mb-3 d-flex align-items-center">
+            Result:
+            <span class="badge ms-2" [ngClass]="verificationResult.valid ? 'bg-success' : 'bg-danger'">
+              {{ verificationResult.valid ? 'GENUINE DIGITAL TICKET' : 'TAMPERED / EXPIRED / FRAUDULENT' }}
+            </span>
+          </h5>
+
+          <div class="alert alert-danger" *ngIf="!verificationResult.valid">
+            <i class="bi bi-x-octagon-fill me-2"></i> {{ verificationResult.message }}
+          </div>
+
+          <div class="row g-3" *ngIf="verificationResult.valid">
+            <div class="col-md-4">
+              <small class="text-muted d-block text-xxs">Ticket Code</small>
+              <strong class="text-white">{{ verificationResult.ticketId }}</strong>
+            </div>
+            <div class="col-md-4">
+              <small class="text-muted d-block text-xxs">Show Name</small>
+              <strong class="text-white">{{ verificationResult.movieName }}</strong>
+            </div>
+            <div class="col-md-4">
+              <small class="text-muted d-block text-xxs">Theater</small>
+              <strong class="text-white">{{ verificationResult.theater }}</strong>
+            </div>
+            <div class="col-md-4">
+              <small class="text-muted d-block text-xxs">Booked Seats</small>
+              <strong class="text-white">{{ verificationResult.seats }}</strong>
+            </div>
+            <div class="col-md-4">
+              <small class="text-muted d-block text-xxs">Audience</small>
+              <strong class="text-white">{{ verificationResult.customer }}</strong>
+            </div>
+            <div class="col-md-4">
+              <small class="text-muted d-block text-xxs">Show Time</small>
+              <strong class="text-white">{{ verificationResult.showTime | date:'short' }}</strong>
+            </div>
+            <div class="col-12 mt-3 pt-3 border-top border-secondary">
+              <h6 class="mb-0">
+                Ticket Reservation Status:
+                <span class="badge" [ngClass]="verificationResult.ticketStatus === 'CONFIRMED' ? 'bg-success' : 'bg-secondary'">
+                  {{ verificationResult.ticketStatus }}
+                </span>
+              </h6>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

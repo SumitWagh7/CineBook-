@@ -1,0 +1,101 @@
+<div class="row" *ngIf="movie">
+
+  <div class="col-md-4">
+    <div class="card glass-panel p-2 overflow-hidden mb-4">
+      <img [src]="movie.posterUrl || 'assets/default-movie.jpg'" (error)="movie.posterUrl = 'assets/default-movie.jpg'" class="img-fluid rounded" alt="Poster" style="max-height: 480px; width: 100%; object-fit: cover;">
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <h1 class="display-5 fw-bold text-white">{{ movie.title }}</h1>
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+      <span class="badge bg-danger px-3 py-2"><i class="bi bi-star-fill text-warning me-1"></i>{{ movie.rating }} / 10</span>
+      <span class="badge bg-secondary px-3 py-2">{{ movie.genre }}</span>
+      <span class="badge bg-dark border border-secondary px-3 py-2">{{ movie.language }}</span>
+      <span class="badge bg-dark border border-secondary px-3 py-2"><i class="bi bi-clock me-1"></i>{{ movie.duration }} Minutes</span>
+    </div>
+
+    <h4 class="fw-bold mt-4 text-danger">Synopsis</h4>
+    <p class="text-muted leading-relaxed" style="font-size: 1.1rem;">{{ movie.description }}</p>
+
+    <h3 class="fw-bold mt-5 mb-3"><i class="bi bi-calendar2-event text-danger me-2"></i>Select Show & Seats</h3>
+
+    <div class="alert alert-warning bg-secondary text-light border-0" *ngIf="shows.length === 0">
+      <i class="bi bi-calendar-x me-2"></i> No upcoming show times scheduled for this movie. Check back later!
+    </div>
+
+    <div class="row g-3" *ngIf="shows.length > 0">
+      <div class="col-md-6" *ngFor="let show of shows">
+        <div class="card glass-panel p-3 d-flex flex-row justify-content-between align-items-center">
+          <div>
+            <h6 class="fw-bold mb-1 text-white">{{ show.screen.theater.name }}</h6>
+            <small class="text-muted d-block mb-2">{{ show.screen.name }} - ({{ show.screen.theater.location }})</small>
+            <span class="badge bg-dark text-info fs-6 border border-info">{{ show.showTime | date:'EEE, MMM dd - hh:mm a' }}</span>
+          </div>
+          <div class="text-end">
+            <h5 class="fw-bold text-danger mb-2">${{ show.price | number:'1.2-2' }}</h5>
+            <a [routerLink]="['/booking', show.id]" class="btn btn-neon btn-sm">Select Seats</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="fw-bold mt-5 mb-3"><i class="bi bi-chat-text text-danger me-2"></i>User Reviews & Sentiment Analysis</h3>
+
+    <div class="row">
+
+      <div class="col-md-7">
+        <div class="alert alert-info bg-secondary text-light border-0" *ngIf="reviews.length === 0">
+          <i class="bi bi-chat-left-dots-fill me-2"></i> No reviews written yet. Be the first to share your experience!
+        </div>
+
+        <div class="card glass-panel p-3 mb-3" *ngFor="let rev of reviews">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <strong class="text-white">{{ rev.user.name }}</strong>
+              <small class="text-muted ms-2">{{ rev.createdAt | date:'shortDate' }}</small>
+            </div>
+            <span [className]="getSentimentClass(rev.sentimentScore)">
+              AI Sentiment: {{ getSentimentLabel(rev.sentimentScore) }}
+            </span>
+          </div>
+          <div class="mb-2">
+            <span class="text-warning">
+              <i class="bi" *ngFor="let s of [1,2,3,4,5,6,7,8,9,10]" [ngClass]="rev.rating >= s ? 'bi-star-fill' : 'bi-star'"></i>
+            </span>
+            <small class="text-muted ms-2">({{ rev.rating }} / 10)</small>
+          </div>
+          <p class="text-muted mb-0 text-sm">{{ rev.reviewText }}</p>
+        </div>
+      </div>
+
+      <div class="col-md-5">
+        <div class="card glass-panel p-4" *ngIf="isLoggedIn">
+          <h5 class="fw-bold mb-3 text-white">Write a Review</h5>
+
+          <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+          <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+
+          <form (ngSubmit)="submitReview()">
+            <div class="mb-3">
+              <label for="reviewRating" class="form-label">Score (1-10)</label>
+              <select class="form-select form-glass text-light" id="reviewRating" name="reviewRating" [(ngModel)]="rating">
+                <option *ngFor="let r of [10,9,8,7,6,5,4,3,2,1]" [value]="r">{{ r }} Stars</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="reviewText" class="form-label">Comments</label>
+              <textarea class="form-control form-glass text-light" id="reviewText" name="reviewText" [(ngModel)]="reviewText" rows="4" placeholder="Share your experience..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-neon w-100">Submit Review</button>
+          </form>
+        </div>
+
+        <div class="card glass-panel p-4 text-center" *ngIf="!isLoggedIn">
+          <p class="text-muted mb-3">Please sign in to write reviews and participate in sentiment tagging.</p>
+          <a routerLink="/login" class="btn btn-outline-neon">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

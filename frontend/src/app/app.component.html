@@ -1,0 +1,49 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-secondary border-bottom border-secondary sticky-top px-3">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" routerLink="/">
+      <i class="bi bi-film text-danger fs-3 me-2"></i>
+      <span class="fw-bold tracking-wider" style="color: var(--color-primary);">AI CINEMA</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link text-light px-3" routerLink="/">Movies</a>
+        </li>
+        <li class="nav-item" *ngIf="isLoggedIn && !isAdmin">
+          <a class="nav-link text-light px-3" routerLink="/profile">My Bookings</a>
+        </li>
+        <li class="nav-item" *ngIf="isLoggedIn && isAdmin">
+          <a class="nav-link text-danger fw-bold px-3" routerLink="/admin">
+            <i class="bi bi-speedometer2 me-1"></i>Admin Dashboard
+          </a>
+        </li>
+      </ul>
+      <div class="d-flex align-items-center">
+        <ng-container *ngIf="!isLoggedIn">
+          <a class="btn btn-outline-neon me-2" routerLink="/login">Login</a>
+          <a class="btn btn-neon" routerLink="/register">Register</a>
+        </ng-container>
+        <ng-container *ngIf="isLoggedIn">
+          <span class="text-light me-3 d-none d-md-inline">
+            <i class="bi bi-person-circle text-info me-1"></i> Hello, <strong>{{ userName }}</strong>
+          </span>
+          <button class="btn btn-outline-neon btn-sm" (click)="logout()">Logout</button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="bg-secondary text-center text-muted py-4 border-top border-secondary mt-5">
+  <div class="container">
+    <p class="mb-1">© 2026 AI Movie Ticket Booking System. All Rights Reserved.</p>
+    <small class="text-secondary">Powered by Spring Boot 3 & Angular 17. Built with local AI engines.</small>
+  </div>
+</footer>

@@ -1,0 +1,107 @@
+CREATE DATABASE IF NOT EXISTS movie_booking_db;
+USE movie_booking_db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL DEFAULT 'USER',
+    status VARCHAR(50) NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS movies (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    genre VARCHAR(255) NOT NULL,
+    language VARCHAR(100) NOT NULL,
+    duration INT NOT NULL,
+    description TEXT,
+    rating DOUBLE DEFAULT 0.0,
+    image_path VARCHAR(500),
+    release_date DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS theaters (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    location VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS screens (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    theater_id BIGINT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    total_seats INT NOT NULL,
+    FOREIGN KEY (theater_id) REFERENCES theaters(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS shows (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    movie_id BIGINT NOT NULL,
+    screen_id BIGINT NOT NULL,
+    show_time DATETIME NOT NULL,
+    price DOUBLE NOT NULL,
+    FOREIGN KEY (movie_id) REFERENCES movies(id) ON DELETE CASCADE,
+    FOREIGN KEY (screen_id) REFERENCES screens(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS seats (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    show_id BIGINT NOT NULL,
+    seat_number VARCHAR(10) NOT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'AVAILABLE',
+    booking_id BIGINT NULL,
+    reserved_by_user_id BIGINT NULL,
+    reservation_expiry DATETIME NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    FOREIGN KEY (show_id) REFERENCES shows(id) ON DELETE CASCADE,
+    FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE SET NULL,
+    FOREIGN KEY (reserved_by_user_id) REFERENCES users(id) ON DELETE SET NULL,
+    UNIQUE KEY unique_show_seat (show_id, seat_number)
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    show_id BIGINT NOT NULL,
+    total_price DOUBLE NOT NULL,
+    booking_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(50) NOT NULL DEFAULT 'CONFIRMED',
+    qr_code TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (show_id) REFERENCES shows(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    booking_id BIGINT NOT NULL,
+    amount DOUBLE NOT NULL,
+    payment_method VARCHAR(100) NOT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'SUCCESS',
+    payment_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    movie_id BIGINT NOT NULL,
+    review_text TEXT,
+    rating DOUBLE NOT NULL,
+    sentiment_score DOUBLE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (movie_id) REFERENCES movies(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS fraud_logs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    reason VARCHAR(555) NOT NULL,
+    ip_address VARCHAR(100),
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

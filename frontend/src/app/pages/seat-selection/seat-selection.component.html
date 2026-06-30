@@ -1,0 +1,92 @@
+<div class="row" *ngIf="show">
+
+  <div class="col-md-8 mb-4">
+    <div class="card glass-panel p-4 text-center">
+      <h4 class="fw-bold mb-4 text-white">Choose Seats</h4>
+
+      <div class="alert alert-warning border border-warning bg-warning bg-opacity-10 d-flex justify-content-between align-items-center mb-4 px-4 py-3 rounded-3" *ngIf="showTimer">
+        <span class="text-warning-emphasis fw-bold"><i class="bi bi-hourglass-split me-2 text-danger"></i>Temporary Reservation Active:</span>
+        <h5 class="mb-0 fw-extrabold text-danger" style="text-shadow: 0 0 10px rgba(239, 68, 68, 0.45);">{{ getFormattedTime() }}</h5>
+      </div>
+
+      <div class="screen-container mb-5">
+        <div class="screen-curve"></div>
+        <small class="text-muted tracking-widest text-uppercase">Screen this way</small>
+      </div>
+
+      <div class="seating-grid d-flex flex-column gap-2 justify-content-center align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3 w-100 justify-content-center" *ngFor="let row of rowLetters">
+
+          <strong class="text-muted text-lg text-end" style="width: 25px;">{{ row }}</strong>
+
+          <div class="d-flex gap-2">
+            <div
+              *ngFor="let seat of seatsByRow[row]"
+              [className]="'seat-box d-flex align-items-center justify-content-center ' + getSeatClass(seat)"
+              (click)="toggleSeatSelection(seat)"
+              title="Seat {{ seat.seatNumber }}">
+              {{ seat.seatNumber.substring(1) }}
+            </div>
+          </div>
+
+          <strong class="text-muted text-lg text-start" style="width: 25px;">{{ row }}</strong>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-center flex-wrap gap-4 mt-4 border-top border-secondary pt-3">
+        <div class="d-flex align-items-center gap-2">
+          <div class="legend-box seat-available"></div>
+          <small class="text-muted">Available</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <div class="legend-box seat-reserved"></div>
+          <small class="text-muted">Reserved</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <div class="legend-box seat-booked"></div>
+          <small class="text-muted">Booked</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <div class="legend-box seat-selected"></div>
+          <small class="text-muted">Selected</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card glass-panel p-4 sticky-top" style="top: 90px;">
+      <h4 class="fw-bold mb-4 text-white"><i class="bi bi-cart3 text-danger me-2"></i>Order Summary</h4>
+
+      <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <div class="border-bottom border-secondary pb-3 mb-3">
+        <h5 class="fw-bold text-white mb-1">{{ show.movie.title }}</h5>
+        <small class="text-muted d-block">{{ show.screen.theater.name }} ({{ show.screen.name }})</small>
+        <span class="text-info text-sm d-block mt-2"><i class="bi bi-clock me-1"></i>{{ show.showTime | date:'MMM dd, HH:mm a' }}</span>
+      </div>
+
+      <div class="border-bottom border-secondary pb-3 mb-3">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Price per Ticket:</span>
+          <strong class="text-white">${{ show.price | number:'1.2-2' }}</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Selected Seats:</span>
+          <strong class="text-white">
+            {{ selectedSeats.length > 0 ? selectedSeats.join(', ') : 'None' }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="mb-0 text-muted">Total Price:</h5>
+        <h3 class="mb-0 text-danger fw-bold">${{ getRunningCost() | number:'1.2-2' }}</h3>
+      </div>
+
+      <button class="btn btn-neon w-100 py-3" [disabled]="selectedSeats.length === 0" (click)="proceedToPayment()">
+        Proceed to Checkout
+      </button>
+    </div>
+  </div>
+</div>

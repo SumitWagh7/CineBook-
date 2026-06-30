@@ -1,0 +1,60 @@
+<div class="row">
+
+  <div class="col-md-4 mb-4">
+    <div class="card glass-panel p-4 text-center">
+      <div class="mb-3">
+        <i class="bi bi-person-bounding-box text-danger" style="font-size: 5rem; filter: drop-shadow(0 0 10px var(--color-primary-glow));"></i>
+      </div>
+      <h3 class="fw-bold text-white">{{ userName }}</h3>
+      <p class="text-muted mb-2"><i class="bi bi-envelope me-1"></i>{{ userEmail }}</p>
+      <span class="badge bg-dark border border-secondary px-3 py-2 text-info uppercase d-inline-block">{{ userRole }} Portal</span>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card glass-panel p-4 text-light">
+      <h4 class="fw-bold mb-4 text-white"><i class="bi bi-clock-history text-danger me-2"></i>Booking History</h4>
+
+      <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <div class="alert alert-info bg-secondary text-light border-0" *ngIf="bookings.length === 0">
+        <i class="bi bi-info-circle-fill me-2"></i> You have not booked any tickets yet.
+      </div>
+
+      <div class="d-flex flex-column gap-3" *ngIf="bookings.length > 0">
+        <div class="card glass-panel p-3 border-secondary" *ngFor="let b of bookings">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+            <div>
+              <span class="badge bg-secondary mb-2">TICKET ID: MOV-{{ b.id }}</span>
+              <h5 class="fw-bold text-white mb-1">{{ b.show.movie.title }}</h5>
+              <p class="text-muted mb-1 text-sm">
+                {{ b.show.screen.theater.name }} ({{ b.show.screen.name }})
+              </p>
+              <small class="text-info">
+                <i class="bi bi-clock me-1"></i>{{ b.show.showTime | date:'EEE, MMM dd - hh:mm a' }}
+              </small>
+            </div>
+
+            <div class="text-end mt-3 mt-md-0">
+              <h4 class="fw-bold text-danger mb-2">${{ b.totalPrice | number:'1.2-2' }}</h4>
+              <div class="d-flex gap-2 justify-content-end">
+
+                <span class="badge px-3 py-2" [ngClass]="b.status === 'CONFIRMED' ? 'bg-success' : 'bg-secondary'">
+                  {{ b.status }}
+                </span>
+
+                <button
+                  class="btn btn-outline-danger btn-sm"
+                  *ngIf="b.status === 'CONFIRMED' && isCancellationAllowed(b.show.showTime)"
+                  (click)="cancelBooking(b.id)">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

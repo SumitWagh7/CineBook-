@@ -1,0 +1,56 @@
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+  <div class="col-md-5">
+    <div class="card glass-panel p-4 text-light">
+      <div class="text-center mb-4">
+        <i class="bi bi-shield-lock text-danger fs-1"></i>
+        <h2 class="fw-bold mt-2" *ngIf="!showForgot">Welcome Back</h2>
+        <h2 class="fw-bold mt-2" *ngIf="showForgot">Reset Password</h2>
+        <p class="text-muted">Access your premium cinematic portal</p>
+      </div>
+
+      <div class="alert alert-danger" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ errorMessage }}
+      </div>
+      <div class="alert alert-success" *ngIf="successMessage">
+        <i class="bi bi-check-circle-fill me-2"></i> {{ successMessage }}
+      </div>
+
+      <form *ngIf="!showForgot" (ngSubmit)="login()">
+        <div class="mb-3">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" class="form-control form-glass" id="email" name="email" [(ngModel)]="email" placeholder="name@domain.com" required>
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input type="password" class="form-control form-glass" id="password" name="password" [(ngModel)]="password" placeholder="••••••••" required>
+        </div>
+
+        <div class="text-end mb-3">
+          <a class="text-info cursor-pointer d-inline-block text-decoration-none" (click)="showForgot = true">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-neon w-100 py-2">Sign In</button>
+
+        <p class="text-center mt-3 text-muted">
+          New user? <a class="text-danger text-decoration-none fw-bold" routerLink="/register">Register Here</a>
+        </p>
+      </form>
+
+      <form *ngIf="showForgot" (ngSubmit)="forgotPassword()">
+        <div class="mb-3">
+          <label for="forgotEmail" class="form-label">Registered Email</label>
+          <input type="email" class="form-control form-glass" id="forgotEmail" name="forgotEmail" [(ngModel)]="forgotEmail" placeholder="name@domain.com" required>
+        </div>
+        <div class="mb-3">
+          <label for="newPassword" class="form-label">New Password</label>
+          <input type="password" class="form-control form-glass" id="newPassword" name="newPassword" [(ngModel)]="newPassword" placeholder="••••••••" required>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary w-50" (click)="showForgot = false">Back to Login</button>
+          <button type="submit" class="btn btn-neon w-50">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
