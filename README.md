@@ -1,5 +1,4 @@
-# AI Movie Ticket Booking System
-
+# CineBook Ticket Booking System With Ai
 A complete production-ready full-stack AI-powered Movie Ticket Booking System featuring a Java Spring Boot backend, an Angular frontend, a MySQL database, and self-contained AI capability modules.
 
 ---
